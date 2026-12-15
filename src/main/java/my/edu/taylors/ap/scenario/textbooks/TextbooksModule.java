@@ -68,7 +68,7 @@ public class TextbooksModule implements ScenarioModule {
         return List.of(listingCreationController, interestController, marketplaceController);
     }
 
-    @Override public List<InputGuardrail> inputGuardrails() { return List.of(new ScopeInputGuardrail(trace)); }
+    @Override public List<InputGuardrail> inputGuardrails() {return List.of(new ScopeInputGuardrail(trace), new ProhibitedItemInputGuardrail(trace), new FakeInstructionInputGuardrail(trace));}
     @Override public List<OutputGuardrail> outputGuardrails() { return List.of(new ContactPrivacyGuardrail(trace)); }
     @Override public String structuredActionLabel() { return "Check listing"; }
     @Override public String defaultUserId() { return "STU-201"; }
