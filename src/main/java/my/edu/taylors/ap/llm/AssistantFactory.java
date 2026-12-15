@@ -24,10 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Assembles the {@link ScenarioAssistant} from its parts. This is the one place where the
- * LangChain4j features meet: model + system message + memory + tools + RAG + guardrails + trace.
- */
 public final class AssistantFactory {
 
     public static final int MEMORY_WINDOW = 20;
@@ -39,7 +35,7 @@ public final class AssistantFactory {
                                           ScenarioModule module,
                                           ContentRetriever retriever,
                                           ChatMemoryStore memoryStore,
-                                          ToolProvider extraTools,      // may be null (MCP bonus)
+                                          ToolProvider extraTools,      
                                           TraceLogger trace,
                                           GroupProfile profile,
                                           Clock clock) {
@@ -69,14 +65,13 @@ public final class AssistantFactory {
                     d.put("error", error.getClass().getSimpleName());
                     d.put("message", String.valueOf(error.getMessage()));
                     trace.log(error instanceof RuleViolationException ? "rule.violation" : "error", d);
-                    // House-rule violations are safe and useful for the model to explain.
-                    // Anything else is internal: do not leak stack details to the model.
+
                     return ToolErrorHandlerResult.text(error instanceof RuleViolationException
                             ? "RULE VIOLATION " + error.getMessage()
                             : "The tool failed because of an internal error. Apologise and suggest trying again later.");
                 });
         if (retriever != null) {
-            builder.contentRetriever(retriever);      // RAG (Part B)
+            builder.contentRetriever(retriever);      
         }
         if (extraTools != null) {
             builder.toolProvider(extraTools);

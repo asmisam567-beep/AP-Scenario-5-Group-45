@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Scenario 4 wiring. */
 public class GroomingModule implements ScenarioModule {
 
     interface AppointmentExtractor {
@@ -84,7 +83,7 @@ public class GroomingModule implements ScenarioModule {
                     DateTimes.parseTime(req.startTime()), est.minutes(), appointments.findAll());
             String summary = "Extracted: " + JsonStore.gson().toJson(req) + "\n" + est.describe() + "\nGroomer available: "
                     + g.name() + " (not booked yet).";
-            // Commit only if this owner has a registered pet of that breed
+            
             return pets.findWhere(p -> p.ownerId().equalsIgnoreCase(userId) && p.breed().equalsIgnoreCase(req.breed()))
                     .stream().findFirst()
                     .map(p -> new StructuredResult(summary + "\nPet: " + p.petId() + " " + p.name(),

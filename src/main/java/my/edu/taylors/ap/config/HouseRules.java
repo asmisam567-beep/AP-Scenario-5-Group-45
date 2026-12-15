@@ -5,12 +5,6 @@ import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Renders a group's house rules as plain sentences, with the seeded values filled in.
- * The same text is (a) shown in the UI, (b) injected into the agent's system message and
- * (c) printed on the group's house-rules card. Your Java code must ENFORCE these rules;
- * the system message only helps the model explain them.
- */
 public final class HouseRules {
 
     private HouseRules() { }

@@ -16,7 +16,6 @@ import java.time.Year;
 import java.util.List;
 import java.util.Locale;
 
-/** Deterministic rules T1-T4. BigDecimal is used for the compound depreciation. */
 public class TextbookService {
 
     private final List<Book> books;
@@ -52,11 +51,10 @@ public class TextbookService {
         return g;
     }
 
-    /** T1 suggested price in sen. */
     public long suggestedSen(Book b, String condition) throws InvalidConditionException {
         String grade = normaliseCondition(condition);
         int age = Math.max(0, Year.now(clock).getValue() - b.year());
-        BigDecimal keep = BigDecimal.valueOf(100 - rules.depreciationPercent()).movePointLeft(2);   // e.g. 0.88
+        BigDecimal keep = BigDecimal.valueOf(100 - rules.depreciationPercent()).movePointLeft(2);   
         BigDecimal raw = BigDecimal.valueOf(b.listPriceSen())
                 .multiply(keep.pow(age, MathContext.DECIMAL64))
                 .multiply(BigDecimal.valueOf(TextbookRules.CONDITION_PERCENT.get(grade)).movePointLeft(2));
@@ -67,15 +65,12 @@ public class TextbookService {
         return Math.max(rules.floorSen(), roundedDown50);
     }
 
-    /** T2: maximum asking price = suggested + 20%, rounded down to the sen. */
     public long maxAskingSen(long suggested) {
         return suggested * (100 + TextbookRules.MAX_MARKUP_PERCENT) / 100;
     }
 
-    /** T2 + T4 validation of a new listing. */
     public void validateListing(Book b, String condition, long askingSen, String defects) throws RuleViolationException {
-        // A listing must have a real, positive asking price. Do this before
-        // applying the T2 maximum so zero/negative values cannot pass validation.
+
         if (askingSen <= 0) {
             throw new InvalidPriceException(Money.rm(askingSen));
         }
@@ -90,7 +85,6 @@ public class TextbookService {
         }
     }
 
-    /** T3: asking + platform fee (half-up to the sen). */
     public long buyerTotalSen(long askingSen) {
         return askingSen + Money.percentOf(askingSen, rules.platformFeePercent());
     }

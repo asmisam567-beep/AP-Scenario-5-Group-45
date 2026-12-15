@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.rooms;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 
-/** Custom checked exceptions for the room booking scenario. */
 public final class RoomExceptions {
 
     private RoomExceptions() { }

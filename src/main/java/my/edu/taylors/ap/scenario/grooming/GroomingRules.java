@@ -4,12 +4,6 @@ import my.edu.taylors.ap.config.GroupProfile;
 
 import java.util.List;
 
-/**
- * @param largeFactorTenths  P1 size factor for L (tenths, e.g. 14 = 1.4)
- * @param xlFactorTenths     P1 size factor for XL (tenths)
- * @param largeSurchargeSen  P2 surcharge X for L (XL pays 2X)
- * @param firstVisitPercent  P3 discount D
- */
 public record GroomingRules(int largeFactorTenths, int xlFactorTenths, int largeSurchargeSen, int firstVisitPercent) {
 
     public static final List<String> SIZES = List.of("S", "M", "L", "XL");

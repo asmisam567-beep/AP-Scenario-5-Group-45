@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * OUTPUT guardrail for M5: the answer must not mention any OTHER member's ID or name.
- * The current member is read from the chat memory id in the guardrail request.
- */
 public class MemberPrivacyGuardrail implements OutputGuardrail {
 
     private final List<Member> members;

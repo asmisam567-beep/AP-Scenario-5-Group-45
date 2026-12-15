@@ -15,7 +15,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Grooming tools. Owners act only on their own pets (@ToolMemoryId = owner ID). */
 public class GroomingTools {
 
     private final GroomingService service;

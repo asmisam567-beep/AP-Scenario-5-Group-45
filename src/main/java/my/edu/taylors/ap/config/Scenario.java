@@ -1,9 +1,5 @@
 package my.edu.taylors.ap.config;
 
-/**
- * The five business scenarios used in ITS66704 AT2.
- * A group's scenario is fixed by its group number (see {@link GroupSeeder}).
- */
 public enum Scenario {
     KOPITIAM(1, "Kopitiam Ordering Agent", "s1-kopitiam"),
     MAKERSPACE(2, "Makerspace Equipment Loans Agent", "s2-makerspace"),
@@ -23,6 +19,6 @@ public enum Scenario {
 
     public int id() { return id; }
     public String title() { return title; }
-    /** Folder under {@code scenarios/} holding this scenario's data/ and docs/. */
+    
     public String folder() { return folder; }
 }

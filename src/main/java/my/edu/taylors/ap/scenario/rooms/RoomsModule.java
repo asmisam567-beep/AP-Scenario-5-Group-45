@@ -23,7 +23,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Scenario 3 wiring. */
 public class RoomsModule implements ScenarioModule {
 
     interface BookingExtractor {

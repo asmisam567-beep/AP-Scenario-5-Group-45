@@ -2,11 +2,6 @@ package my.edu.taylors.ap.scenario.makerspace;
 
 import my.edu.taylors.ap.config.GroupProfile;
 
-/**
- * @param baseLoanHours       M2 base loan period B (hours)
- * @param maxActiveLoans      M3 limit C
- * @param lateFeeSenPerHour   M4 fee F (sen per started hour)
- */
 public record MakerspaceRules(int baseLoanHours, int maxActiveLoans, int lateFeeSenPerHour) {
 
     public static final int ODD_ID_BONUS_HOURS = 12;

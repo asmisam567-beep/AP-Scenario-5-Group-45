@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.textbooks;
 
 import dev.langchain4j.model.output.structured.Description;
 
-/** STRUCTURED OUTPUT target for "selling my Liang Java book, 11th ed, some highlighting, RM45". */
 @Description("a request to list a used textbook for sale")
 public record ListingRequest(
         @Description("ISBN-13 of the book, digits only, chosen from the catalogue") String isbn,

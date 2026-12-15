@@ -21,10 +21,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Deterministic business logic for the kopitiam. NO LLM in here: prices, limits and promotions
- * are computed in Java so they are exact and testable. The model only decides WHEN to call it.
- */
 public class KopitiamService {
 
     private final Map<String, MenuItem> menuByCode;
@@ -58,7 +54,6 @@ public class KopitiamService {
                 .toList();
     }
 
-    /** Parses "D01x2, F03x1" into order lines. */
     public static List<OrderLine> parseItems(String items) throws OrderFormatException {
         if (items == null || items.isBlank()) {
             throw new OrderFormatException(String.valueOf(items));
@@ -79,9 +74,8 @@ public class KopitiamService {
         return lines;
     }
 
-    /** Applies house rules K1-K4 and returns the priced order. */
     public Quote quote(List<OrderLine> requested, boolean dineIn) throws RuleViolationException {
-        // 1. Validate and merge duplicate codes (e.g. "D01x1, D01x2" -> D01 x3)
+        
         Map<String, Integer> qty = new LinkedHashMap<>();
         for (OrderLine l : requested) {
             MenuItem item = find(l.itemCode());
@@ -97,14 +91,12 @@ public class KopitiamService {
         int minute = now.getHour() * 60 + now.getMinute();
         boolean weekday = now.getDayOfWeek().getValue() <= DayOfWeek.FRIDAY.getValue();
 
-        // 2. K2 rush-hour cap
         int tehTarik = qty.getOrDefault(KopitiamRules.TEH_TARIK, 0);
         if (weekday && minute < rules.rushHourEndMinute() && tehTarik > rules.rushHourTehTarikCap()) {
             throw new RushHourLimitException(tehTarik, rules.rushHourTehTarikCap(),
                     HouseRules.clock(rules.rushHourEndMinute()));
         }
 
-        // 3. Subtotal
         List<Quote.Line> lines = new ArrayList<>();
         long subtotal = 0;
         int drinkUnits = 0;
@@ -118,7 +110,6 @@ public class KopitiamService {
             lines.add(new Quote.Line(item.code(), item.name(), e.getValue(), item.priceSen(), lineSen));
         }
 
-        // 4. K1 afternoon treat (free item does not change the subtotal)
         boolean treat = minute >= KopitiamRules.TREAT_START_MINUTE && minute < KopitiamRules.TREAT_END_MINUTE
                 && subtotal >= rules.freeToastThresholdSen();
         if (treat) {
@@ -126,11 +117,9 @@ public class KopitiamService {
             lines.add(new Quote.Line(toast.code(), toast.name() + " (K1 treat)", 1, 0, 0));
         }
 
-        // 5. K3 charges
         long service = dineIn ? Money.percentOf(subtotal, rules.serviceChargePercent()) : 0;
         long containers = dineIn ? 0 : (long) KopitiamRules.CONTAINER_FEE_SEN * drinkUnits;
 
-        // 6. K4 rounding
         long unrounded = subtotal + service + containers;
         return new Quote(List.copyOf(lines), subtotal, treat, service, containers, unrounded,
                 Money.roundToNearest5Sen(unrounded), dineIn);

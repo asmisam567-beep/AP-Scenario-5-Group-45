@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Deterministic loan rules M1-M4. Works on in-memory lists; the tools persist the results. */
 public class MakerspaceService {
 
     private final Map<String, Equipment> equipment;
@@ -57,7 +56,6 @@ public class MakerspaceService {
                 .toList();
     }
 
-    /** M2: loan length in hours for this member and item. */
     public int loanHours(Member m, Equipment e) {
         if ("PRINTER3D".equals(e.category())) {
             return MakerspaceRules.PRINTER_HOURS;
@@ -70,7 +68,6 @@ public class MakerspaceService {
         return (int) (e.quantity() - out);
     }
 
-    /** Checks M1, M3 and stock; returns the loan that WOULD be created (not saved). */
     public Loan prepareLoan(String memberId, String equipmentCode, List<Loan> loans, String newLoanId)
             throws RuleViolationException {
         Member m = member(memberId);
@@ -89,14 +86,13 @@ public class MakerspaceService {
         return new Loan(newLoanId, m.memberId(), e.code(), now.toString(), now.plusHours(loanHours(m, e)).toString(), null);
     }
 
-    /** M4: late fee if returned at {@code when}. */
     public long lateFeeSen(Loan loan, LocalDateTime when) {
         LocalDateTime due = LocalDateTime.parse(loan.due());
         if (!when.isAfter(due)) {
             return 0;
         }
         long secondsLate = Duration.between(due, when).toSeconds();
-        long startedHours = Math.max(1, (secondsLate + 3599) / 3600);   // "per STARTED hour"
+        long startedHours = Math.max(1, (secondsLate + 3599) / 3600);   
         return Math.min(startedHours * rules.lateFeeSenPerHour(), MakerspaceRules.LATE_FEE_CAP_SEN);
     }
 

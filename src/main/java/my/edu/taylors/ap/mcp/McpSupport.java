@@ -11,14 +11,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 
-/**
- * OPTIONAL BONUS - Model Context Protocol (MCP) client.
- * <p>
- * Starts the reference MCP filesystem server as a child process (via npx, needs Node.js 20+)
- * and exposes its tools to the agent. The server is restricted to ONE folder,
- * {@code runtime/exports}, so the agent can write receipts/reports there but nowhere else.
- * Only the listed tools are exposed (least privilege).
- */
 public final class McpSupport implements AutoCloseable {
 
     public static final List<String> ALLOWED_TOOLS = List.of("write_file", "read_text_file", "list_directory");

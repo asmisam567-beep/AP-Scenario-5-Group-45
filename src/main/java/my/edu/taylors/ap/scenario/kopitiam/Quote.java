@@ -4,7 +4,6 @@ import my.edu.taylors.ap.scenario.common.Money;
 
 import java.util.List;
 
-/** Result of pricing an order. All amounts in sen. */
 public record Quote(
         List<Line> lines,
         long subtotalSen,
@@ -17,7 +16,6 @@ public record Quote(
 
     public record Line(String code, String name, int quantity, long unitSen, long lineSen) { }
 
-    /** Text the tool returns to the model (and the UI shows). */
     public String describe() {
         StringBuilder sb = new StringBuilder();
         for (Line l : lines) {

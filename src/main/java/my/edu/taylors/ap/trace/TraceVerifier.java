@@ -10,11 +10,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/**
- * Verifies the hash chain of trace files. Run before submitting:
- * <pre>mvn -q compile exec:java -Dexec.mainClass=my.edu.taylors.ap.trace.TraceVerifier -Dexec.args="runtime/traces"</pre>
- * Your tutor runs exactly the same check.
- */
 public final class TraceVerifier {
 
     private static final String HASH_MARK = ",\"hash\":\"";

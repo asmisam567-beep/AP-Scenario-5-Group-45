@@ -12,14 +12,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Tools the kopitiam agent may call. Each method is small: it validates input, delegates to
- * {@link KopitiamService} and returns plain text the model can relay.
- * Tool descriptions matter: the model decides which tool to call from them.
- */
 public class KopitiamTools {
 
-    /** Persisted order (runtime/orders.json). */
     public record PlacedOrder(String orderId, String customerName, String items, boolean dineIn,
                               long totalSen, String placedAt) { }
 

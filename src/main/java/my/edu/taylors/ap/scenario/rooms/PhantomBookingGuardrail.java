@@ -11,10 +11,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * OUTPUT guardrail for R5 "no phantom bookings": if the answer claims a booking is
- * confirmed/booked/reserved, every BK-nnnn it cites must exist in bookings.json, and at least one must be cited.
- */
 public class PhantomBookingGuardrail implements OutputGuardrail {
 
     static final Pattern CLAIM = Pattern.compile("\\b(confirmed|is booked|have booked|i've booked|reserved|booking is done)\\b",

@@ -14,14 +14,12 @@ import my.edu.taylors.ap.trace.TraceLogger;
 import java.nio.file.Path;
 import java.time.Clock;
 
-/** Creates your group's scenario module. You do not need to change this class. */
 public final class ScenarioModules {
 
     private ScenarioModules() { }
 
     public static ScenarioModule create(GroupProfile profile, Path scenarioDir, Path runtimeDir, ChatModel model,
                                         TraceLogger trace, Clock clock) throws DataAccessException {
-        //return new MyScenarioModule(profile, scenarioDir.resolve("data"), runtimeDir, model, trace, clock);
 
         Path data = scenarioDir.resolve("data");
         return switch (profile.scenario()) {

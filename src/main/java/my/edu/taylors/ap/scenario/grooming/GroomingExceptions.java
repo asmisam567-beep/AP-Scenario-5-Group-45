@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.grooming;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 
-/** Custom checked exceptions for the grooming scenario. */
 public final class GroomingExceptions {
 
     private GroomingExceptions() { }

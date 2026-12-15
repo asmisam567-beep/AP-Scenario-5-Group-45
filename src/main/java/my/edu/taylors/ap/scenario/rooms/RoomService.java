@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Deterministic booking rules R1-R4. */
 public class RoomService {
 
     private final List<Room> rooms;
@@ -38,7 +37,6 @@ public class RoomService {
                 .findFirst().orElseThrow(() -> new UnknownRoomException(code));
     }
 
-    /** Validates R1-R4 and returns the booking that WOULD be created. */
     public Booking validate(String userId, String roomCode, LocalDate date, LocalTime start, int durationMinutes,
                             int groupSize, List<Booking> existing, String newId) throws RuleViolationException {
         Room room = room(roomCode);

@@ -1,4 +1,3 @@
-
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.guardrail.InputGuardrail;
@@ -17,10 +16,6 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 
-/**
- * Group 45 scenario module.
- * Delegates Scenario 5 functionality to TextbooksModule.
- */
 public class MyScenarioModule implements ScenarioModule {
 
     private final TextbooksModule textbooksModule;

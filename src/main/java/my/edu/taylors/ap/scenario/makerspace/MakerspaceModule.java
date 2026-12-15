@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Scenario 2 wiring. Live loans are kept in runtime/loans.json, seeded from data/loans.json on first run. */
 public class MakerspaceModule implements ScenarioModule {
 
     interface LoanExtractor {
