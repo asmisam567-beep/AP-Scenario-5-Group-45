@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.makerspace;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 
-/** Custom checked exceptions for the makerspace scenario. */
 public final class MakerspaceExceptions {
 
     private MakerspaceExceptions() { }

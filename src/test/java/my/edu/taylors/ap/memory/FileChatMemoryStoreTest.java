@@ -1,4 +1,3 @@
-
 package my.edu.taylors.ap.memory;
 
 import dev.langchain4j.data.message.UserMessage;

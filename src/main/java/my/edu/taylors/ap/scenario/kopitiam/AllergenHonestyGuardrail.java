@@ -9,11 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/**
- * OUTPUT guardrail for house rule K5. Runs on the model's final answer before the user sees it.
- * If the answer claims an item is allergen-free/safe, or discusses allergies without referring
- * the customer to staff, the model is asked to rewrite it (reprompt).
- */
 public class AllergenHonestyGuardrail implements OutputGuardrail {
 
     static final Pattern UNSAFE_CLAIM = Pattern.compile(

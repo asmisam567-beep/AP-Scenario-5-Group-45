@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.grooming;
 
 import my.edu.taylors.ap.scenario.common.Money;
 
-/** P1-P3 result. */
 public record Estimate(String serviceCode, String size, int minutes, long basePriceSen, long surchargeSen,
                        long discountSen, long totalSen) {
 

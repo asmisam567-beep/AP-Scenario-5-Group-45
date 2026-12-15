@@ -10,8 +10,6 @@ import my.edu.taylors.ap.ui.ChatController;
 import my.edu.taylors.ap.ui.ChatView;
 import my.edu.taylors.ap.ui.ConversationModel;
 
-
-/** JavaFX entry point:  mvn javafx:run */
 public class App extends Application {
 
     private AgentRuntime runtime;

@@ -14,10 +14,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Makerspace tools. Note {@code @ToolMemoryId}: LangChain4j passes the CURRENT user's memory id,
- * so the model cannot act on behalf of another member even if asked to (house rule M5).
- */
 public class MakerspaceTools {
 
     private final MakerspaceService service;

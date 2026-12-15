@@ -4,16 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * Deterministically derives a {@link GroupProfile} from a group number.
- * <p>
- * The same group number ALWAYS produces the same scenario, parameters and token on every
- * machine, because {@link java.util.Random} uses a fully specified algorithm.
- * <p>
- * Usage (prints your house-rules card):
- * <pre>mvn -q compile exec:java -Dexec.mainClass=my.edu.taylors.ap.config.GroupSeeder -Dexec.args="7"</pre>
- * Lecturer table: {@code -Dexec.args="--csv 1 80"}
- */
 public final class GroupSeeder {
 
     static final long SEED_BASE = 66_704L * 1_009L;
@@ -30,35 +20,35 @@ public final class GroupSeeder {
         Map<String, Integer> p = new LinkedHashMap<>();
         switch (scenario) {
             case KOPITIAM -> {
-                p.put("T", 1800 + 10 * r.nextInt(180));          // free-toast threshold, sen (RM18.00-35.90)
-                p.put("N", 3 + r.nextInt(4));                     // rush-hour teh tarik cap (3-6)
-                p.put("H", 510 + 15 * r.nextInt(3));              // rush-hour end, minutes after midnight (08:30/08:45/09:00)
-                p.put("S", 5 + r.nextInt(4));                     // dine-in service charge % (5-8)
+                p.put("T", 1800 + 10 * r.nextInt(180));          
+                p.put("N", 3 + r.nextInt(4));                     
+                p.put("H", 510 + 15 * r.nextInt(3));              
+                p.put("S", 5 + r.nextInt(4));                     
             }
             case MAKERSPACE -> {
-                p.put("B", 24 + 12 * r.nextInt(5));               // base loan hours (24-72)
-                p.put("C", 2 + r.nextInt(3));                     // max concurrent loans (2-4)
-                p.put("F", 20 + 5 * r.nextInt(9));                // late fee sen per started hour (20-60)
+                p.put("B", 24 + 12 * r.nextInt(5));               
+                p.put("C", 2 + r.nextInt(3));                     
+                p.put("F", 20 + 5 * r.nextInt(9));                
             }
             case ROOMS -> {
-                p.put("W", 1 + r.nextInt(5));                     // blocked weekday for odd rooms (1=MON..5=FRI)
-                p.put("L", 2 + r.nextInt(3));                     // max booking hours (2-4)
-                p.put("P", 80 + 5 * r.nextInt(4));                // capacity percentage usable (80-95)
+                p.put("W", 1 + r.nextInt(5));                     
+                p.put("L", 2 + r.nextInt(3));                     
+                p.put("P", 80 + 5 * r.nextInt(4));                
                 int[] lead = {2, 4, 6, 12, 24};
-                p.put("A", lead[r.nextInt(lead.length)]);         // minimum advance notice, hours
+                p.put("A", lead[r.nextInt(lead.length)]);         
             }
             case GROOMING -> {
-                int large = 13 + r.nextInt(4);                    // size factor L in tenths (1.3-1.6)
+                int large = 13 + r.nextInt(4);                    
                 p.put("LF", large);
-                p.put("XF", large + 3);                           // size factor XL = L + 0.3
-                p.put("X", 1000 + 500 * r.nextInt(5));            // size surcharge for L, sen (RM10-30); XL pays 2X
-                p.put("D", 5 + r.nextInt(11));                    // first-visit discount % (5-15)
+                p.put("XF", large + 3);                           
+                p.put("X", 1000 + 500 * r.nextInt(5));            
+                p.put("D", 5 + r.nextInt(11));                    
             }
             case TEXTBOOKS -> {
-                p.put("Y", 8 + r.nextInt(8));                     // depreciation % per year (8-15)
-                p.put("Z", 10 + 5 * r.nextInt(3));                // superseded-edition penalty % (10-20)
-                p.put("F", 500 + 100 * r.nextInt(6));             // floor price, sen (RM5-10)
-                p.put("P", 3 + r.nextInt(5));                     // platform fee % (3-7)
+                p.put("Y", 8 + r.nextInt(8));                     
+                p.put("Z", 10 + 5 * r.nextInt(3));                
+                p.put("F", 500 + 100 * r.nextInt(6));             
+                p.put("P", 3 + r.nextInt(5));                     
             }
         }
         StringBuilder token = new StringBuilder();

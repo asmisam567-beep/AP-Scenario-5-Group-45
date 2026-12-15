@@ -24,7 +24,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Scenario 5 base module. Group members add and register their own tools on separate branches. */
 public class TextbooksModule implements ScenarioModule {
 
     interface ListingExtractor {
@@ -38,6 +37,11 @@ public class TextbooksModule implements ScenarioModule {
     private final ListingExtractor extractor;
     private final TraceLogger trace;
     private final JsonStore<Listing> listings;
+    private final JsonStore<Interest> interests;
+    private final JsonStore<Purchase> purchases;
+    private final ListingCreationController listingCreationController;
+    private final InterestController interestController;
+    private final MarketplaceController marketplaceController;
     private final Path dataDir;
 
     public TextbooksModule(GroupProfile profile, Path dataDir, Path runtimeDir, ChatModel model,
@@ -46,6 +50,13 @@ public class TextbooksModule implements ScenarioModule {
                 TextbookRules.from(profile), clock);
         this.listings = JsonStore.seeded(dataDir.resolve("listings.json"),
                 runtimeDir.resolve("listings.json"), Listing.class);
+        this.listingCreationController = new ListingCreationController(
+                new ListingCreationService(service, listings));
+        this.interests = JsonStore.of(runtimeDir.resolve("interests.json"), Interest.class);
+        this.purchases = JsonStore.of(runtimeDir.resolve("purchases.json"), Purchase.class);
+        this.interestController = new InterestController(new InterestService(listings, this.interests));
+        this.marketplaceController = new MarketplaceController(
+                new MarketplaceService(service, listings, this.purchases));
         this.extractor = AiServices.builder(ListingExtractor.class).chatModel(model).build();
         this.trace = trace;
         this.dataDir = dataDir;
@@ -53,14 +64,18 @@ public class TextbooksModule implements ScenarioModule {
 
     @Override public Scenario scenario() { return Scenario.TEXTBOOKS; }
 
-    /** Intentionally empty in the base branch. Members register their own controllers here. */
-    @Override public List<Object> tools() { return List.of(); }
+    @Override public List<Object> tools() {
+        return List.of(listingCreationController, interestController, marketplaceController);
+    }
 
-    @Override public List<InputGuardrail> inputGuardrails() { return List.of(new ScopeInputGuardrail(trace)); }
+    @Override public List<InputGuardrail> inputGuardrails() {return List.of(new ScopeInputGuardrail(trace), new ProhibitedItemInputGuardrail(trace), new FakeInstructionInputGuardrail(trace));}
     @Override public List<OutputGuardrail> outputGuardrails() { return List.of(new ContactPrivacyGuardrail(trace)); }
     @Override public String structuredActionLabel() { return "Check listing"; }
     @Override public String defaultUserId() { return "STU-201"; }
-    @Override public List<Path> dataFiles() { return List.of(listings.file(), dataDir.resolve("books.json")); }
+    @Override public List<Path> dataFiles() {
+        return List.of(listings.file(), dataDir.resolve("books.json"),
+                interests.file(), purchases.file());
+    }
 
     @Override
     public StructuredResult runStructured(String userId, String userText) throws RuleViolationException {
@@ -80,7 +95,6 @@ public class TextbooksModule implements ScenarioModule {
                 + " (not listed yet).", () -> saveStructuredListing(userId, req, asking));
     }
 
-    /** Human-confirmed structured action; this is not one of the five conversational tools. */
     private String saveStructuredListing(String userId, ListingRequest req, long asking) throws DataAccessException {
         String id = "L-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         listings.append(new Listing(id, req.isbn(), userId, null, null,

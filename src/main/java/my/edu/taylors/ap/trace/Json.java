@@ -3,11 +3,6 @@ package my.edu.taylors.ap.trace;
 import java.util.Collection;
 import java.util.Map;
 
-/**
- * Tiny, dependency-free JSON writer used only by the trace logger, so that the trace format
- * is byte-for-byte stable and independent of any JSON library settings.
- * (Use Gson everywhere else - see {@code my.edu.taylors.ap.data.JsonStore}.)
- */
 final class Json {
 
     private Json() { }

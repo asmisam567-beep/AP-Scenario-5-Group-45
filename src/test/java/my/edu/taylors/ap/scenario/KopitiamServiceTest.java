@@ -11,7 +11,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Rules fixed to T=RM20.00, N=4, H=09:00, S=6% so the expected values are easy to check by hand. */
 class KopitiamServiceTest {
 
     static final ZoneId KL = ZoneId.of("Asia/Kuala_Lumpur");
@@ -30,7 +29,7 @@ class KopitiamServiceTest {
 
     @Test
     void dineInServiceChargeAndRounding() throws RuleViolationException {
-        // Monday 12:00. 2 x D01 (5.60) + F02 (7.90) = 13.50; 6% = 0.81 -> 14.31 -> rounds to 14.30
+        
         Quote q = at("2026-11-02T12:00").quote(KopitiamService.parseItems("D01x2,F02x1"), true);
         assertEquals(1350, q.subtotalSen());
         assertEquals(81, q.serviceChargeSen());
@@ -41,7 +40,7 @@ class KopitiamServiceTest {
 
     @Test
     void takeawayPaysContainersNotServiceCharge() throws RuleViolationException {
-        // 3 drinks -> 0.60 containers; 2.80*2 + 2.20 = 7.80 -> 8.40
+        
         Quote q = at("2026-11-02T12:00").quote(KopitiamService.parseItems("D01x2, D02x1"), false);
         assertEquals(0, q.serviceChargeSen());
         assertEquals(60, q.containerFeeSen());
@@ -50,7 +49,7 @@ class KopitiamServiceTest {
 
     @Test
     void afternoonTreatAtThreshold() throws RuleViolationException {
-        // 15:00 exactly, subtotal 2 x 9.50 + 1 x 2.20 = 21.20 >= 20.00
+        
         Quote q = at("2026-11-02T15:00").quote(KopitiamService.parseItems("F04x2,D02x1"), false);
         assertTrue(q.freeToastApplied());
         assertEquals(2120, q.subtotalSen());
@@ -70,8 +69,8 @@ class KopitiamServiceTest {
 
     @Test
     void noRushHourCapOnSaturdayOrAfterH() throws RuleViolationException {
-        at("2026-11-07T08:00").quote(KopitiamService.parseItems("D01x5"), true);   // Saturday
-        at("2026-11-02T09:00").quote(KopitiamService.parseItems("D01x5"), true);   // Monday at H
+        at("2026-11-07T08:00").quote(KopitiamService.parseItems("D01x5"), true);   
+        at("2026-11-02T09:00").quote(KopitiamService.parseItems("D01x5"), true);   
     }
 
     @Test

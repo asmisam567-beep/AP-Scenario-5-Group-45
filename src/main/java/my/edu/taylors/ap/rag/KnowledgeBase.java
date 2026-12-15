@@ -23,32 +23,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
- * TODO [B2] Retrieval-Augmented Generation over your scenario's {@code docs/} folder.
- * <p>
- * Steps (see the brief, section "LangChain4j primer - RAG"):
- * <ol>
- *   <li>Load every document: {@code FileSystemDocumentLoader.loadDocuments(docsDir, new TextDocumentParser())}</li>
- *   <li>Split into chunks: {@code DocumentSplitters.recursive(chars, overlap)} - justify your sizes</li>
- *   <li>Embed with the in-process model {@code new AllMiniLmL6V2EmbeddingModel()}</li>
- *   <li>Store vectors in an {@code InMemoryEmbeddingStore<TextSegment>} via {@code EmbeddingStoreIngestor}</li>
- *   <li>Persist: {@code store.serializeToFile(...)} to runtime/embeddings.json and reload it with
- *       {@code InMemoryEmbeddingStore.fromFile(...)} on the next start - but ONLY if the documents did not
- *       change (hint: store a SHA-256 fingerprint of the docs next to the file)</li>
- * </ol>
- *
- * TODO [B2] Completed
- * Retrieval-Augmented Generation (RAG) over the scenario's {@code docs/} folder.
- * <p>
- * Pipeline: load .md/.txt files -> split into overlapping chunks -> embed each chunk with an
- * in-process model (all-MiniLM-L6-v2) -> keep vectors in an {@link InMemoryEmbeddingStore}.
- * <p>
- * The store is serialised to {@code runtime/embeddings.json} together with a fingerprint of
- * the docs folder. On the next start the file is re-used unless the documents changed, which
- * avoids re-embedding everything on every launch.
- */
 public class KnowledgeBase {
-    /** Chunking parameters: justify your choice in the design report (Part A, A4). */
+    
     public static final int CHUNK_CHARS = 600;
     public static final int OVERLAP_CHARS = 80;
     public static final int MAX_RESULTS = 3;
@@ -64,14 +40,8 @@ public class KnowledgeBase {
         this.rebuilt = rebuilt;
     }
 
-    /**
-     * Loads the persisted store if it is still valid for {@code docsDir}, otherwise rebuilds it.
-     */
     public static KnowledgeBase openOrBuild(Path docsDir, Path storeFile) {
-        // TODO [B2]
-        //throw new UnsupportedOperationException("RAG is not implemented yet (Part B, task B2)");
 
-        // TODO [B2] Completed
         EmbeddingModel model = new AllMiniLmL6V2EmbeddingModel();
         String fingerprint = fingerprint(docsDir);
         Path fingerprintFile = storeFile.resolveSibling(storeFile.getFileName() + ".sha256");
@@ -97,12 +67,11 @@ public class KnowledgeBase {
         }
     }
 
-    /** The retriever that AiServices calls before every user message. */
     public ContentRetriever retriever() {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(store)
                 .embeddingModel(embeddingModel)
-                .maxResults(3)        // TODO [B2] tune and justify maxResults / minScore
+                .maxResults(3)        
                 .minScore(0.5)
                 .build();
     }
@@ -111,7 +80,6 @@ public class KnowledgeBase {
         return rebuilt;
     }
 
-    /** SHA-256 over file names + contents of every document, in a stable order. */
     static String fingerprint(Path docsDir) {
         try (Stream<Path> files = Files.list(docsDir)) {
             MessageDigest md = MessageDigest.getInstance("SHA-256");

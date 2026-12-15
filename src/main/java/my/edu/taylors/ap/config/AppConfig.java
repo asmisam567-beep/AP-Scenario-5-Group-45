@@ -10,11 +10,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Properties;
 
-/**
- * Reads {@code config.properties} from the project root (the working directory when you run
- * {@code mvn javafx:run}). API keys are NEVER stored in this file: the file names an
- * environment variable and the key is read from the environment.
- */
 public record AppConfig(
         int groupNumber,
         Provider provider,
@@ -73,10 +68,6 @@ public record AppConfig(
                 p.getProperty("clock.fixed", "").trim());
     }
 
-    /**
-     * The clock every rule uses. Normally the system clock; for testing and for the tutor's
-     * marking session, {@code clock.fixed=2026-11-02T15:30} freezes "now" at that local time.
-     */
     public Clock clock() {
         if (fixedClock == null || fixedClock.isBlank()) {
             return Clock.systemDefaultZone();
@@ -85,7 +76,6 @@ public record AppConfig(
         return Clock.fixed(LocalDateTime.parse(fixedClock).atZone(zone).toInstant(), zone);
     }
 
-    /** Reads the API key from the environment variable named by {@code llm.apiKeyEnv}. */
     public String apiKey() {
         if (apiKeyEnv.isBlank()) {
             return "";

@@ -4,10 +4,6 @@ import dev.langchain4j.model.output.structured.Description;
 
 import java.util.List;
 
-/**
- * STRUCTURED OUTPUT target: the LLM fills this POJO from free text such as
- * "2 teh tarik and a roti canai, makan sini". LangChain4j derives a JSON schema from the record.
- */
 @Description("A customer's kopitiam order")
 public record OrderRequest(
         @Description("ordered items; use menu item codes such as D01, never item names") List<OrderLine> lines,

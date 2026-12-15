@@ -8,7 +8,6 @@ import my.edu.taylors.ap.trace.TraceLogger;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** OUTPUT guardrail for P5: no diagnosis or medication advice; health questions go to a vet. */
 public class NoVetAdviceGuardrail implements OutputGuardrail {
 
     static final Pattern MEDICAL = Pattern.compile(

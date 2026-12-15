@@ -13,7 +13,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Room booking tools. Bookings are made for the current user only (@ToolMemoryId). */
 public class RoomTools {
 
     private final RoomService service;

@@ -22,9 +22,9 @@ class MoneyTest {
 
     @Test
     void percentRoundsHalfUp() {
-        assertEquals(140, Money.percentOf(1999, 7));   // 139.93
+        assertEquals(140, Money.percentOf(1999, 7));   
         assertEquals(50, Money.percentOf(1000, 5));
-        assertEquals(1, Money.percentOf(10, 5));       // 0.5 -> 1
+        assertEquals(1, Money.percentOf(10, 5));       
     }
 
     @Test

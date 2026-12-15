@@ -22,10 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Scenario 1 wiring: data files, service, tools, guardrails and the structured-output extractor. */
 public class KopitiamModule implements ScenarioModule {
 
-    /** STRUCTURED OUTPUT AI Service: returns a POJO instead of a String. */
     interface OrderExtractor {
         @UserMessage("""
                 Extract the kopitiam order from the customer's message.

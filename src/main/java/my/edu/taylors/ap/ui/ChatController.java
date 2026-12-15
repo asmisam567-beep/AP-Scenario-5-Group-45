@@ -18,13 +18,6 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/**
- * CONTROLLER: handles UI events and talks to the agent.
- * <p>
- * LLM calls take seconds, so they NEVER run on the JavaFX Application Thread (the UI would
- * freeze). Each call runs in a {@link Task} on a background thread; results are applied back on
- * the FX thread by the Task's event handlers.
- */
 public class ChatController {
 
     private final ConversationModel model;
@@ -34,18 +27,17 @@ public class ChatController {
         t.setDaemon(true);
         return t;
     });
-    private Predicate<String> confirmer = summary -> false;   // replaced by the view
-    private Runnable afterEachCall = () -> { };              // e.g. refresh the Data tab
+    private Predicate<String> confirmer = summary -> false;   
+    private Runnable afterEachCall = () -> { };              
     private Task<?> current;
 
     public ChatController(ConversationModel model, AgentRuntime runtime) {
         this.model = model;
         this.runtime = runtime;
-        // trace events arrive on the worker thread -> hop to the FX thread before touching the model
+        
         runtime.trace().addObserver(line -> Platform.runLater(() -> model.addTrace(line)));
     }
 
-    /** The view supplies a dialog that asks the user "commit this?" and returns the answer. */
     public void setConfirmer(Predicate<String> confirmer) {
         this.confirmer = confirmer;
     }
@@ -54,7 +46,6 @@ public class ChatController {
         this.afterEachCall = r;
     }
 
-    /** Send button / Enter key. */
     public void onSend(String text) {
         if (text == null || text.isBlank() || model.busyProperty().get()) {
             return;
@@ -64,10 +55,6 @@ public class ChatController {
         run(() -> runtime.assistant().chat(user, text), reply -> model.add(Role.AGENT, reply));
     }
 
-    /**
-     * Structured-output button: extract a POJO from the text, validate it with the house rules,
-     * show it, and commit it only if the USER confirms.
-     */
     public void onStructured(String text) {
         if (text == null || text.isBlank() || model.busyProperty().get()) {
             return;
@@ -88,7 +75,6 @@ public class ChatController {
         });
     }
 
-    /** Forget the current user's conversation (deletes runtime/memory/<user>.json). */
     public void onClearMemory() {
         String user = model.userIdProperty().get().trim();
         runtime.memoryStore().deleteMessages(user);
@@ -96,7 +82,6 @@ public class ChatController {
         model.add(Role.SYSTEM, "Memory cleared for " + user + ".");
     }
 
-    /** Cancel button: stop waiting for a slow model. */
     public void onCancel() {
         if (current != null && current.isRunning()) {
             current.cancel(true);
@@ -132,7 +117,6 @@ public class ChatController {
         worker.submit(task);
     }
 
-    /** Turns exceptions into messages a user can act on. */
     static String explain(Throwable error) {
         if (error instanceof InputGuardrailException) {
             return "Blocked by input guardrail: " + error.getMessage();

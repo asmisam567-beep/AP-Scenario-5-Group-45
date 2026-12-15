@@ -15,9 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JsonStoreTest {
 
-    /**
-     * Any record works; your scenario has its own.
-     */
     record MenuItem(String code, String name, String category, int priceSen, List<String> allergens,
                     boolean available) {
     }
@@ -52,7 +49,6 @@ class JsonStoreTest {
         assertEquals(1, JsonStore.of(seed, MenuItem.class).findAll().size());
     }
 
-    // TODO [A6] add a test that YOUR scenario's data files parse into YOUR record classes.
     @Test
     void scenarioSeedDataParses() throws Exception {
         assertTrue(

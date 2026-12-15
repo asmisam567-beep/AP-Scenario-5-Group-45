@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
-/** Parses the ISO dates/times that tools receive from the model, with a clear error for the model. */
 public final class DateTimes {
 
     private DateTimes() { }

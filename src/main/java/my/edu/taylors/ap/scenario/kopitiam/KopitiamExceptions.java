@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.kopitiam;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 
-/** Custom checked exceptions for the kopitiam scenario (one class per failure the user can fix). */
 public final class KopitiamExceptions {
 
     private KopitiamExceptions() { }

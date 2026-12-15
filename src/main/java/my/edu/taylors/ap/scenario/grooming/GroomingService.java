@@ -11,7 +11,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
 
-/** Deterministic rules P1-P4. */
 public class GroomingService {
 
     private final List<GroomService> services;
@@ -41,19 +40,17 @@ public class GroomingService {
                 .findFirst().orElseThrow(() -> new UnknownServiceException(code));
     }
 
-    /** P1 duration (rounded UP to 15 min), P2 surcharge, P3 discount on base only. */
     public Estimate estimate(String breed, String serviceCode, boolean firstVisit) throws RuleViolationException {
         String size = sizeOf(breed);
         GroomService s = service(serviceCode);
-        long raw = (long) s.baseMinutes() * rules.factorTenths(size);        // minutes x 10
-        int minutes = (int) ((raw + 149) / 150 * 15);                        // ceil(raw/10/15) * 15
+        long raw = (long) s.baseMinutes() * rules.factorTenths(size);        
+        int minutes = (int) ((raw + 149) / 150 * 15);                        
         long surcharge = rules.surchargeSen(size);
         long discount = firstVisit ? Money.percentOf(s.basePriceSen(), rules.firstVisitPercent()) : 0;
         return new Estimate(s.code(), size, minutes, s.basePriceSen(), surcharge, discount,
                 s.basePriceSen() + surcharge - discount);
     }
 
-    /** P4: first groomer (in file order) who handles the size and is free; XL only at 09:00. */
     public Groomer assignGroomer(String size, LocalDate date, LocalTime start, int minutes, List<Appointment> existing)
             throws RuleViolationException {
         int s = start.getHour() * 60 + start.getMinute();

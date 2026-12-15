@@ -2,7 +2,6 @@ package my.edu.taylors.ap.scenario.textbooks;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 
-/** Custom checked exceptions for the textbook exchange scenario. */
 public final class TextbookExceptions {
 
     private TextbookExceptions() { }

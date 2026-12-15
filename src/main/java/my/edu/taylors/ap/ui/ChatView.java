@@ -33,10 +33,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/**
- * VIEW: builds the scene graph and binds it to the {@link ConversationModel}.
- * Contains no business logic: every user action is forwarded to the {@link ChatController}.
- */
 public class ChatView {
 
     private final ConversationModel model;
@@ -57,7 +53,6 @@ public class ChatView {
     public Parent build() {
         controller.setConfirmer(this::confirm);
 
-        // --- header ---------------------------------------------------------------
         Label title = new Label(profile.scenario().title());
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         Label group = new Label(profile.groupCode());
@@ -75,19 +70,16 @@ public class ChatView {
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(10));
 
-        // --- conversation ---------------------------------------------------------
         ListView<Entry> chat = new ListView<>(model.entries());
         chat.setCellFactory(lv -> new EntryCell());
         model.entries().addListener((javafx.collections.ListChangeListener<Entry>) c ->
                 chat.scrollTo(model.entries().size() - 1));
 
-        // --- live trace panel -----------------------------------------------------
         ListView<String> trace = new ListView<>(model.traceLines());
         trace.setStyle("-fx-font-family: monospace; -fx-font-size: 11px;");
         model.traceLines().addListener((javafx.collections.ListChangeListener<String>) c ->
                 trace.scrollTo(model.traceLines().size() - 1));
 
-        // --- data tab: the JSON files the tools read and write ---------------------
         ComboBox<Path> files = new ComboBox<>(FXCollections.observableArrayList(dataFiles));
         TextArea fileView = new TextArea();
         fileView.setEditable(false);
@@ -100,7 +92,7 @@ public class ChatView {
             files.setValue(dataFiles.get(0));
             refresh.run();
         }
-        controller.setAfterEachCall(refresh);       // tools may have changed the files
+        controller.setAfterEachCall(refresh);       
         VBox dataPane = new VBox(6, new HBox(6, files, reload), fileView);
         VBox.setVgrow(fileView, Priority.ALWAYS);
 
@@ -111,7 +103,6 @@ public class ChatView {
         split.setOrientation(Orientation.HORIZONTAL);
         split.setDividerPositions(0.62);
 
-        // --- input bar ------------------------------------------------------------
         TextField input = new TextField();
         input.setPromptText("Type a message and press Enter");
         HBox.setHgrow(input, Priority.ALWAYS);
@@ -142,11 +133,9 @@ public class ChatView {
         BorderPane root = new BorderPane(split, header, null, inputBar, null);
         BorderPane.setMargin(split, new Insets(0, 10, 0, 10));
 
-        // watermark sits ABOVE the whole UI
         return new StackPane(root, Watermark.overlay(profile));
     }
 
-    /** Human-in-the-loop: nothing structured is committed without an explicit OK. */
     private boolean confirm(String summary) {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION);
         a.setTitle("Confirm");
@@ -182,7 +171,6 @@ public class ChatView {
         a.showAndWait();
     }
 
-    /** Renders one conversation entry with a role-specific style. */
     private static final class EntryCell extends ListCell<Entry> {
         @Override
         protected void updateItem(Entry e, boolean empty) {
@@ -193,7 +181,7 @@ public class ChatView {
                 return;
             }
             setWrapText(true);
-            setPrefWidth(0);    // lets wrapping follow the ListView width
+            setPrefWidth(0);    
             setText("[" + e.time() + "] " + e.role() + ":\n" + e.text());
             setStyle(switch (e.role()) {
                 case USER -> "-fx-background-color: #eef4ff;";

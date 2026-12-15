@@ -1,4 +1,3 @@
-
 package my.edu.taylors.ap.scenario.textbooks;
 
 import org.junit.jupiter.api.Test;
@@ -37,7 +36,6 @@ class TextbookServiceTest {
 
         long result = service.suggestedSen(book, "B");
 
-        // Expected suggested price = RM56.00
         assertEquals(5600L, result);
     }
 
@@ -66,7 +64,6 @@ class TextbookServiceTest {
 
         long result = service.suggestedSen(book, "D");
 
-        // Minimum suggested price = RM5.00
         assertEquals(500L, result);
     }
 
@@ -93,8 +90,6 @@ class TextbookServiceTest {
                 "9876543210"
         );
 
-        // Suggested price = RM56.00
-        // Maximum asking price = RM67.20
         assertDoesNotThrow(() ->
                 service.validateListing(book, "B", 6720, null)
         );
@@ -123,7 +118,6 @@ class TextbookServiceTest {
                 "9876543210"
         );
 
-        // Maximum = RM67.20, so RM67.21 must be rejected.
         assertThrows(
                 TextbookExceptions.OverpricedListingException.class,
                 () -> service.validateListing(book, "B", 6721, null)
@@ -143,10 +137,6 @@ class TextbookServiceTest {
         TextbookService service = new TextbookService(
                 List.of(), rules, clock
         );
-
-        // Asking price = RM100.00
-        // Platform fee = 4% = RM4.00
-        // Buyer pays = RM104.00
 
         long result = service.buyerTotalSen(10000);
 
@@ -176,8 +166,6 @@ class TextbookServiceTest {
                 "9876543210"
         );
 
-        // Condition D maximum asking price = RM31.20.
-        // RM30.00 is within the limit and defects are disclosed.
         assertDoesNotThrow(() ->
                 service.validateListing(
                         book, "D", 3000, "Torn cover and handwritten notes"
@@ -291,10 +279,8 @@ class TextbookServiceTest {
     void buyerFeeRoundsFractionalSenHalfUp() {
         TextbookService service = createService();
 
-        // 4% of 13 sen = 0.52 sen, rounded to 1 sen.
         assertEquals(14L, service.buyerTotalSen(13));
 
-        // 4% of 12 sen = 0.48 sen, rounded to 0 sen.
         assertEquals(12L, service.buyerTotalSen(12));
     }
 
@@ -308,7 +294,6 @@ class TextbookServiceTest {
                 () -> service.validateListing(book, "D", 3000, "   ")
         );
     }
-
 
     private TextbookService createService() {
         TextbookRules rules = new TextbookRules(9, 20, 500, 4);

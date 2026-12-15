@@ -1,4 +1,17 @@
-﻿# AI Usage Log
+# AI Usage Log
+
+Record EVERY use of an AI assistant for this assignment (chatbots, coding assistants, IDE completion). Undeclared use is academic misconduct; declared use is assessed in the viva.
+
+| Date | Member | Tool | What I asked (short) | What I used from the answer | Files affected |
+|------|--------|------|----------------------|------------------------------|----------------|
+| 29 Nov 2026 | Muhammad Khalid | Claude (Anthropic) | Suggest easy improvements to my searchBooks tool, add hyphenated ISBN output, and write a test class for it | Generated code for word-order title search, hyphenated ISBN input and display, blank-input check, and 11 unit tests; reviewed, compiled and run by me (11/11 pass); I can explain every line | BookSearchController.java, BookSearchService.java, BookSearchServiceTest.java |
+| 29 Nov 2026 | Muhammad Khalid | Claude (Anthropic) | Feedback on my A1 and A4 drafts; chunk-size simulation on our docs | Review comments and simulation results; all report text written by me | – |
+| 29 Nov 2026 | Muhammad Khalid | Claude (Anthropic) | How to name and commit my trace files | Renaming convention (-hal suffix); contents unchanged | runtime/traces/*-hal*.jsonl |
+| 29 Nov 2026 | Asma Ahmed | ChatGPT | Polished and refined the final code to identify and correct mistakes, improve consistency and remove imperfections | Existing functionality retained; code reviewed and tested | Project source code |
+| 29 Nov 2026 | Asma Ahmed | ChatGPT | Explained and clarified the assignment requirements and project specifications to support understanding of the expected implementation | Used for guidance and clarification; final implementation decisions made by the team | Assignment requirements and project documentation |
+| 29 Nov 2026 | Asma Ahmed | ChatGPT | Explained and helped organise the division of project tasks among group members | Used to clarify task responsibilities and coordinate individual contributions | Project task allocation |
+| 29 Nov 2026 | Asma Ahmed | ChatGPT | Assisted with polishing the report, improving clarity and correcting grammatical, formatting and content-related mistakes | Original meaning and team contributions retained | Final project report |
+
 
 ## Group 45 - Tool 5 and A3
 

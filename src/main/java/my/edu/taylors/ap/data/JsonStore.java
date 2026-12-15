@@ -18,19 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/**
- * A generic, file-backed list of records - this project's replacement for a database table.
- * <p>
- * Each store owns ONE JSON file containing a JSON array. Writes go to a temporary file first
- * and are then moved over the original, so a crash never leaves a half-written file.
- *
- * <pre>{@code
- * JsonStore<MenuItem> menu = JsonStore.of(dataDir.resolve("menu.json"), MenuItem.class);
- * List<MenuItem> all = menu.findAll();
- * }</pre>
- *
- * @param <T> record/POJO type stored in the file (Java records are supported by Gson 2.10+)
- */
 public final class JsonStore<T> {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -47,11 +34,6 @@ public final class JsonStore<T> {
         return new JsonStore<>(file, TypeToken.getParameterized(List.class, elementType).getType());
     }
 
-    /**
-     * Store whose LIVE file lives under runtime/, initialised once from a SEED file in the
-     * scenario's data/ folder. The seed data is never modified, so you can always reset by
-     * deleting the runtime file.
-     */
     public static <T> JsonStore<T> seeded(Path seed, Path live, Class<T> elementType) throws DataAccessException {
         if (!Files.exists(live) && Files.exists(seed)) {
             try {
@@ -68,7 +50,6 @@ public final class JsonStore<T> {
         return file;
     }
 
-    /** Returns all records; an empty list if the file does not exist yet. */
     public synchronized List<T> findAll() throws DataAccessException {
         if (!Files.exists(file)) {
             return new ArrayList<>();
@@ -85,7 +66,6 @@ public final class JsonStore<T> {
         return findAll().stream().filter(filter).toList();
     }
 
-    /** Replaces the whole file atomically. */
     public synchronized void saveAll(List<T> items) throws DataAccessException {
         try {
             Path parent = file.toAbsolutePath().getParent();
@@ -110,7 +90,6 @@ public final class JsonStore<T> {
         saveAll(all);
     }
 
-    /** Shared Gson instance for other classes that need JSON (e.g. printing a POJO). */
     public static Gson gson() {
         return GSON;
     }

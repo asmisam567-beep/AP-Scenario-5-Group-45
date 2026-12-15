@@ -7,12 +7,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import my.edu.taylors.ap.config.GroupProfile;
 
-/**
- * Assessment watermark - REQUIRED, DO NOT REMOVE, HIDE OR RESTYLE.
- * <p>
- * It identifies your group in screenshots and in the live demo. Removing or altering it is
- * treated as tampering with assessment materials (see the brief, section "Academic integrity").
- */
 public final class Watermark {
 
     private Watermark() { }
@@ -35,7 +29,7 @@ public final class Watermark {
 
         StackPane layer = new StackPane(box);
         StackPane.setAlignment(box, Pos.BOTTOM_RIGHT);
-        layer.setMouseTransparent(true);    // never blocks clicks on the real UI
+        layer.setMouseTransparent(true);    
         layer.setPickOnBounds(false);
         return layer;
     }
