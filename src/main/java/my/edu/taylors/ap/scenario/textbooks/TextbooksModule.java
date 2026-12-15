@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.scenario.textbooks;
 
 import dev.langchain4j.guardrail.InputGuardrail;
@@ -21,7 +22,6 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class TextbooksModule implements ScenarioModule {
@@ -39,6 +39,10 @@ public class TextbooksModule implements ScenarioModule {
     private final JsonStore<Listing> listings;
     private final JsonStore<Interest> interests;
     private final JsonStore<Purchase> purchases;
+    private final ListingCreationService listingCreationService;
+    private final BookSearchController bookSearchController;
+    private final PriceSuggestionController priceSuggestionController;
+    private final ListingSearchController listingSearchController;
     private final ListingCreationController listingCreationController;
     private final InterestController interestController;
     private final MarketplaceController marketplaceController;
@@ -46,18 +50,30 @@ public class TextbooksModule implements ScenarioModule {
 
     public TextbooksModule(GroupProfile profile, Path dataDir, Path runtimeDir, ChatModel model,
                            TraceLogger trace, Clock clock) throws DataAccessException {
+        this(profile, dataDir, runtimeDir, model, trace, clock,
+                AiServices.builder(ListingExtractor.class).chatModel(model).build());
+    }
+
+    // FIXME(B3): stand-in for Asma's uncommitted TextbooksModule changes, written to match
+    // TextbooksModuleTest. Replace with or check against Asma's version once it is pushed.
+    /** Lets tests pass a fake extractor, so no LLM is needed. */
+    TextbooksModule(GroupProfile profile, Path dataDir, Path runtimeDir, ChatModel model,
+                    TraceLogger trace, Clock clock, ListingExtractor extractor) throws DataAccessException {
         this.service = new TextbookService(JsonStore.of(dataDir.resolve("books.json"), Book.class).findAll(),
                 TextbookRules.from(profile), clock);
         this.listings = JsonStore.seeded(dataDir.resolve("listings.json"),
                 runtimeDir.resolve("listings.json"), Listing.class);
-        this.listingCreationController = new ListingCreationController(
-                new ListingCreationService(service, listings));
+        this.bookSearchController = new BookSearchController(new BookSearchService(service));
+        this.priceSuggestionController = new PriceSuggestionController(new PriceSuggestionService(service));
+        this.listingSearchController = new ListingSearchController(new ListingSearchService(service, listings));
+        this.listingCreationService = new ListingCreationService(service, listings);
+        this.listingCreationController = new ListingCreationController(listingCreationService);
         this.interests = JsonStore.of(runtimeDir.resolve("interests.json"), Interest.class);
         this.purchases = JsonStore.of(runtimeDir.resolve("purchases.json"), Purchase.class);
         this.interestController = new InterestController(new InterestService(listings, this.interests));
         this.marketplaceController = new MarketplaceController(
                 new MarketplaceService(service, listings, this.purchases));
-        this.extractor = AiServices.builder(ListingExtractor.class).chatModel(model).build();
+        this.extractor = extractor;
         this.trace = trace;
         this.dataDir = dataDir;
     }
@@ -65,7 +81,8 @@ public class TextbooksModule implements ScenarioModule {
     @Override public Scenario scenario() { return Scenario.TEXTBOOKS; }
 
     @Override public List<Object> tools() {
-        return List.of(listingCreationController, interestController, marketplaceController);
+        return List.of(bookSearchController, priceSuggestionController, listingSearchController,
+                listingCreationController, interestController, marketplaceController);
     }
 
     @Override public List<InputGuardrail> inputGuardrails() {return List.of(new ScopeInputGuardrail(trace), new ProhibitedItemInputGuardrail(trace), new FakeInstructionInputGuardrail(trace));}
@@ -86,19 +103,17 @@ public class TextbooksModule implements ScenarioModule {
         if (req == null || req.isbn() == null) {
             throw new RuleViolationException("FORMAT", "Could not identify the book.");
         }
+        // FIXME(B3): stand-in check, see the constructor note above.
+        if (req.askingPriceRm() == null || req.askingPriceRm().isBlank()) {
+            throw new RuleViolationException("FORMAT", "The asking price is missing. Please state a price in RM.");
+        }
         Book book = service.book(req.isbn());
         long asking = TextbookService.parseRinggit(req.askingPriceRm());
         service.validateListing(book, req.condition(), asking, req.defects());
         long suggested = service.suggestedSen(book, req.condition());
         return new StructuredResult("Extracted: " + JsonStore.gson().toJson(req) + "\nValid listing. Suggested "
                 + Money.rm(suggested) + ", buyer would pay " + Money.rm(service.buyerTotalSen(asking))
-                + " (not listed yet).", () -> saveStructuredListing(userId, req, asking));
-    }
-
-    private String saveStructuredListing(String userId, ListingRequest req, long asking) throws DataAccessException {
-        String id = "L-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        listings.append(new Listing(id, req.isbn(), userId, null, null,
-                req.condition().trim().toUpperCase(), asking, req.defects()));
-        return "Listing " + id + " has been saved.";
+                + " (not listed yet).", () -> listingCreationService.createListing(
+                        userId, req.isbn(), req.condition(), req.askingPriceRm(), req.defects()));
     }
 }

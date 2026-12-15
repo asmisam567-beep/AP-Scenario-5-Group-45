@@ -11,6 +11,7 @@ Record EVERY use of an AI assistant for this assignment (chatbots, coding assist
 | 29 Nov 2026 | Asma Ahmed | ChatGPT | Explained and clarified the assignment requirements and project specifications to support understanding of the expected implementation | Used for guidance and clarification; final implementation decisions made by the team | Assignment requirements and project documentation |
 | 29 Nov 2026 | Asma Ahmed | ChatGPT | Explained and helped organise the division of project tasks among group members | Used to clarify task responsibilities and coordinate individual contributions | Project task allocation |
 | 29 Nov 2026 | Asma Ahmed | ChatGPT | Assisted with polishing the report, improving clarity and correcting grammatical, formatting and content-related mistakes | Original meaning and team contributions retained | Final project report |
+| 16 Dec 2026 | Muhammad Khalid | Claude (Anthropic) | Integrate the Part B branches locally and make them compile | Generated a stand-in for the missing B3 code in TextbooksModule (marked FIXME) and registered tools 1-3 | TextbooksModule.java |
 
 
 ## Group 45 - Tool 5 and A3
