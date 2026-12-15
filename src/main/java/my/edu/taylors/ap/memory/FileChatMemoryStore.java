@@ -1,3 +1,4 @@
+
 package my.edu.taylors.ap.memory;
 
 import dev.langchain4j.data.message.ChatMessage;
@@ -79,7 +80,7 @@ public class FileChatMemoryStore implements ChatMemoryStore {
                 try {
                     Files.deleteIfExists(tmp);
                 } catch (IOException ignored) {
-                    
+                    // Best effort cleanup
                 }
             }
         }
@@ -112,7 +113,7 @@ public class FileChatMemoryStore implements ChatMemoryStore {
                     StandardCopyOption.REPLACE_EXISTING
             );
         } catch (IOException ignored) {
-            
+            // Best effort
         }
     }
 }

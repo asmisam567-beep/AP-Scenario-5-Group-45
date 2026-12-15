@@ -19,6 +19,15 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
+/**
+ * Append-only, hash-chained JSON Lines (JSONL) trace of everything the agent does:
+ * model requests/responses, tool calls, guardrail decisions and errors.
+ * <p>
+ * DO NOT REMOVE OR BYPASS. The trace files in {@code runtime/traces/} are part of your
+ * submission. They are your evidence of the development process and are discussed in the viva.
+ * Each line stores the SHA-256 hash of the previous line, so editing or deleting a line
+ * breaks the chain and is detected by {@link TraceVerifier}.
+ */
 public final class TraceLogger {
 
     public static final String GENESIS = "0".repeat(64);
@@ -46,10 +55,15 @@ public final class TraceLogger {
         }
     }
 
+    /** Lets the UI show a live "agent trace" panel. Receives a short human-readable summary. */
     public void addObserver(Consumer<String> observer) {
         observers.add(observer);
     }
 
+    /**
+     * Appends one event. {@code type} examples: "session", "model.request", "model.response",
+     * "tool.call", "tool.result", "guardrail.input", "guardrail.output", "error", "note".
+     */
     public synchronized void log(String type, Map<String, ?> data) {
         Path file = fileForToday();
         if (!file.equals(currentFile)) {
@@ -63,7 +77,7 @@ public final class TraceLogger {
         entry.put("type", type);
         entry.put("data", data == null ? Map.of() : data);
         entry.put("prev", previousHash);
-        String body = Json.write(entry);                 
+        String body = Json.write(entry);                 // ends with '}'
         String bodyOpen = body.substring(0, body.length() - 1);
         String hash = sha256(bodyOpen);
         String line = bodyOpen + ",\"hash\":\"" + hash + "\"}";
@@ -91,6 +105,7 @@ public final class TraceLogger {
         return dir.resolve("trace-" + LocalDate.now(clock) + ".jsonl");
     }
 
+    /** Continues the chain from the last line already in today's file (e.g. after a restart). */
     private void resumeChain(Path file) {
         previousHash = GENESIS;
         sequence = 0;
