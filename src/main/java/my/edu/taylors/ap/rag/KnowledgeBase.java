@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.rag;
 
 import dev.langchain4j.data.document.Document;
@@ -25,10 +26,10 @@ import java.util.stream.Stream;
 
 public class KnowledgeBase {
 
-    public static final int CHUNK_CHARS = 600;
-    public static final int OVERLAP_CHARS = 80;
-    public static final int MAX_RESULTS = 3;
-    public static final double MIN_SCORE = 0.55;
+    public static final int CHUNK_CHARS = 350;
+    public static final int OVERLAP_CHARS = 0;
+    public static final int MAX_RESULTS = 2;
+    public static final double MIN_SCORE = 0.6;
 
     private final EmbeddingModel embeddingModel;
     private final InMemoryEmbeddingStore<TextSegment> store;

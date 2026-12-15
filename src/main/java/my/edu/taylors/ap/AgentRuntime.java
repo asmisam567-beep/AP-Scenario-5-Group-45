@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap;
 
 import dev.langchain4j.model.chat.ChatModel;
@@ -12,7 +13,7 @@ import my.edu.taylors.ap.llm.ScenarioAssistant;
 import my.edu.taylors.ap.mcp.McpSupport;
 import my.edu.taylors.ap.memory.FileChatMemoryStore;
 import my.edu.taylors.ap.rag.KnowledgeBase;
-import my.edu.taylors.ap.rag.TracingContentRetriever;
+import my.edu.taylors.ap.rag.LoggingRetriever;
 import my.edu.taylors.ap.scenario.ScenarioModules;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
 import my.edu.taylors.ap.trace.TraceChatModelListener;
@@ -115,7 +116,7 @@ public final class AgentRuntime implements AutoCloseable {
                 minScore
         );
 
-        ContentRetriever retriever = new TracingContentRetriever(
+        ContentRetriever retriever = new LoggingRetriever(
                 baseRetriever,
                 trace
         );
