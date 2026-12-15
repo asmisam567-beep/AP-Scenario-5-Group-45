@@ -12,6 +12,7 @@ import my.edu.taylors.ap.llm.ScenarioAssistant;
 import my.edu.taylors.ap.mcp.McpSupport;
 import my.edu.taylors.ap.memory.FileChatMemoryStore;
 import my.edu.taylors.ap.rag.KnowledgeBase;
+import my.edu.taylors.ap.rag.TracingContentRetriever;
 import my.edu.taylors.ap.scenario.ScenarioModules;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
 import my.edu.taylors.ap.trace.TraceChatModelListener;
@@ -33,8 +34,15 @@ public final class AgentRuntime implements AutoCloseable {
     private final FileChatMemoryStore memoryStore;
     private final McpSupport mcp;
 
-    private AgentRuntime(AppConfig config, GroupProfile profile, TraceLogger trace, ScenarioModule module,
-                         ScenarioAssistant assistant, FileChatMemoryStore memoryStore, McpSupport mcp) {
+    private AgentRuntime(
+            AppConfig config,
+            GroupProfile profile,
+            TraceLogger trace,
+            ScenarioModule module,
+            ScenarioAssistant assistant,
+            FileChatMemoryStore memoryStore,
+            McpSupport mcp
+    ) {
         this.config = config;
         this.profile = profile;
         this.trace = trace;
@@ -44,11 +52,18 @@ public final class AgentRuntime implements AutoCloseable {
         this.mcp = mcp;
     }
 
-    public static AgentRuntime start(AppConfig config, Clock clock) throws Exception {
+    public static AgentRuntime start(
+            AppConfig config,
+            Clock clock
+    ) throws Exception {
+
         GroupProfile profile = GroupSeeder.profileFor(config.groupNumber());
         Path runtime = config.runtimeDir();
-        
-        TraceLogger trace = new TraceLogger(runtime.resolve("traces"), profile.watermarkId());
+
+        TraceLogger trace = new TraceLogger(
+                runtime.resolve("traces"),
+                profile.watermarkId()
+        );
 
         Map<String, Object> session = new LinkedHashMap<>();
         session.put("event", "start");
@@ -58,40 +73,130 @@ public final class AgentRuntime implements AutoCloseable {
         session.put("java", System.getProperty("java.version"));
         session.put("os", System.getProperty("os.name"));
         session.put("user", System.getProperty("user.name"));
-        session.put("ruleClock", config.fixedClock().isBlank() ? "system" : "fixed " + config.fixedClock());
+        session.put(
+                "ruleClock",
+                config.fixedClock().isBlank()
+                        ? "system"
+                        : "fixed " + config.fixedClock()
+        );
+
         trace.log("session", session);
 
-        ChatModel model = ModelFactory.create(config, List.of(new TraceChatModelListener(trace)));
-        Path scenarioDir = config.scenariosDir().resolve(profile.scenario().folder());
-        ScenarioModule module = ScenarioModules.create(profile, scenarioDir, runtime, model, trace, clock);
+        ChatModel model = ModelFactory.create(
+                config,
+                List.of(new TraceChatModelListener(trace))
+        );
 
-        KnowledgeBase kb = KnowledgeBase.openOrBuild(scenarioDir.resolve("docs"), runtime.resolve("embeddings.json"));
-        ContentRetriever retriever = kb.retriever();
-        trace.log("rag", Map.of("rebuilt", kb.wasRebuilt()));
+        Path scenarioDir = config.scenariosDir().resolve(
+                profile.scenario().folder()
+        );
 
-        FileChatMemoryStore memory = new FileChatMemoryStore(runtime.resolve("memory"));
+        ScenarioModule module = ScenarioModules.create(
+                profile, scenarioDir, runtime, model, trace, clock
+        );
+
+        KnowledgeBase knowledgeBase = KnowledgeBase.openOrBuild(
+                scenarioDir.resolve("docs"),
+                runtime.resolve("embeddings.json")
+        );
+
+        int maxResults = readIntSetting(
+                "RAG_MAX_RESULTS",
+                KnowledgeBase.MAX_RESULTS
+        );
+
+        double minScore = readDoubleSetting(
+                "RAG_MIN_SCORE",
+                KnowledgeBase.MIN_SCORE
+        );
+
+        ContentRetriever baseRetriever = knowledgeBase.retriever(
+                maxResults,
+                minScore
+        );
+
+        ContentRetriever retriever = new TracingContentRetriever(
+                baseRetriever,
+                trace
+        );
+
+        trace.log("rag", Map.of(
+                "rebuilt", knowledgeBase.wasRebuilt(),
+                "maxResults", maxResults,
+                "minScore", minScore
+        ));
+
+        FileChatMemoryStore memory = new FileChatMemoryStore(
+                runtime.resolve("memory")
+        );
 
         McpSupport mcp = null;
         ToolProvider extra = null;
+
         if (config.mcpEnabled()) {
             mcp = McpSupport.filesystem(runtime.resolve("exports"));
             extra = mcp.toolProvider();
-            trace.log("mcp", Map.of("enabled", true, "tools", McpSupport.ALLOWED_TOOLS));
+
+            trace.log("mcp", Map.of(
+                    "enabled", true,
+                    "tools", McpSupport.ALLOWED_TOOLS
+            ));
         }
-        ScenarioAssistant assistant = AssistantFactory.build(model, module, retriever, memory, extra, trace, profile, clock);
-        return new AgentRuntime(config, profile, trace, module, assistant, memory, mcp);
+
+        ScenarioAssistant assistant = AssistantFactory.build(
+                model, module, retriever, memory, extra, trace, profile, clock
+        );
+
+        return new AgentRuntime(
+                config, profile, trace, module, assistant, memory, mcp
+        );
     }
 
-    public AppConfig config() { return config; }
-    public GroupProfile profile() { return profile; }
-    public TraceLogger trace() { return trace; }
-    public ScenarioModule module() { return module; }
-    public ScenarioAssistant assistant() { return assistant; }
-    public FileChatMemoryStore memoryStore() { return memoryStore; }
+    private static int readIntSetting(String name, int defaultValue) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank()
+                ? defaultValue
+                : Integer.parseInt(value);
+    }
+
+    private static double readDoubleSetting(
+            String name,
+            double defaultValue
+    ) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank()
+                ? defaultValue
+                : Double.parseDouble(value);
+    }
+
+    public AppConfig config() {
+        return config;
+    }
+
+    public GroupProfile profile() {
+        return profile;
+    }
+
+    public TraceLogger trace() {
+        return trace;
+    }
+
+    public ScenarioModule module() {
+        return module;
+    }
+
+    public ScenarioAssistant assistant() {
+        return assistant;
+    }
+
+    public FileChatMemoryStore memoryStore() {
+        return memoryStore;
+    }
 
     @Override
     public void close() throws Exception {
         trace.log("session", Map.of("event", "stop"));
+
         if (mcp != null) {
             mcp.close();
         }

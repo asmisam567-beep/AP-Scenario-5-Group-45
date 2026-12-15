@@ -24,17 +24,21 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class KnowledgeBase {
-    
+
     public static final int CHUNK_CHARS = 600;
     public static final int OVERLAP_CHARS = 80;
     public static final int MAX_RESULTS = 3;
     public static final double MIN_SCORE = 0.55;
+
     private final EmbeddingModel embeddingModel;
     private final InMemoryEmbeddingStore<TextSegment> store;
-
     private final boolean rebuilt;
 
-    private KnowledgeBase(EmbeddingModel embeddingModel, InMemoryEmbeddingStore<TextSegment> store, boolean rebuilt) {
+    private KnowledgeBase(
+            EmbeddingModel embeddingModel,
+            InMemoryEmbeddingStore<TextSegment> store,
+            boolean rebuilt
+    ) {
         this.embeddingModel = embeddingModel;
         this.store = store;
         this.rebuilt = rebuilt;
@@ -44,35 +48,81 @@ public class KnowledgeBase {
 
         EmbeddingModel model = new AllMiniLmL6V2EmbeddingModel();
         String fingerprint = fingerprint(docsDir);
-        Path fingerprintFile = storeFile.resolveSibling(storeFile.getFileName() + ".sha256");
+
+        Path fingerprintFile = storeFile.resolveSibling(
+                storeFile.getFileName() + ".sha256"
+        );
+
         try {
-            if (Files.exists(storeFile) && Files.exists(fingerprintFile)
-                    && Files.readString(fingerprintFile).trim().equals(fingerprint)) {
-                return new KnowledgeBase(model, InMemoryEmbeddingStore.fromFile(storeFile), false);
+            if (Files.exists(storeFile)
+                    && Files.exists(fingerprintFile)
+                    && Files.readString(
+                            fingerprintFile,
+                            StandardCharsets.UTF_8
+                    ).trim().equals(fingerprint)) {
+
+                return new KnowledgeBase(
+                        model,
+                        InMemoryEmbeddingStore.fromFile(storeFile),
+                        false
+                );
             }
-            InMemoryEmbeddingStore<TextSegment> store = new InMemoryEmbeddingStore<>();
-            List<Document> docs = FileSystemDocumentLoader.loadDocuments(docsDir, new TextDocumentParser());
+
+            List<Document> documents =
+                    FileSystemDocumentLoader.loadDocuments(
+                            docsDir,
+                            new TextDocumentParser()
+                    );
+
+            InMemoryEmbeddingStore<TextSegment> store =
+                    new InMemoryEmbeddingStore<>();
+
             EmbeddingStoreIngestor.builder()
-                    .documentSplitter(DocumentSplitters.recursive(CHUNK_CHARS, OVERLAP_CHARS))
+                    .documentSplitter(
+                            DocumentSplitters.recursive(
+                                    CHUNK_CHARS,
+                                    OVERLAP_CHARS
+                            )
+                    )
                     .embeddingModel(model)
                     .embeddingStore(store)
                     .build()
-                    .ingest(docs);
-            Files.createDirectories(storeFile.toAbsolutePath().getParent());
+                    .ingest(documents);
+
+            Path parent = storeFile.toAbsolutePath().getParent();
+            Files.createDirectories(parent);
+
             store.serializeToFile(storeFile);
-            Files.writeString(fingerprintFile, fingerprint);
+
+            Files.writeString(
+                    fingerprintFile,
+                    fingerprint,
+                    StandardCharsets.UTF_8
+            );
+
             return new KnowledgeBase(model, store, true);
+
         } catch (IOException e) {
-            throw new UncheckedIOException("Knowledge base I/O failed", e);
+            throw new UncheckedIOException(
+                    "Knowledge base I/O failed",
+                    e
+            );
         }
     }
 
     public ContentRetriever retriever() {
+        return retriever(MAX_RESULTS, MIN_SCORE);
+    }
+
+    public ContentRetriever retriever(
+            int maxResults,
+            double minScore
+    ) {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(store)
                 .embeddingModel(embeddingModel)
-                .maxResults(3)        
-                .minScore(0.5)
+                .maxResults(maxResults)
+                .minScore(minScore)
                 .build();
     }
 
@@ -81,16 +131,41 @@ public class KnowledgeBase {
     }
 
     static String fingerprint(Path docsDir) {
-        try (Stream<Path> files = Files.list(docsDir)) {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            for (Path f : files.filter(Files::isRegularFile).sorted().toList()) {
-                md.update(f.getFileName().toString().getBytes(StandardCharsets.UTF_8));
-                md.update(Files.readAllBytes(f));
+
+        try (Stream<Path> files = Files.walk(docsDir)) {
+
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+            for (Path file : files
+                    .filter(Files::isRegularFile)
+                    .sorted()
+                    .toList()) {
+
+                String relativePath = docsDir
+                        .relativize(file)
+                        .toString();
+
+                digest.update(
+                        relativePath.getBytes(StandardCharsets.UTF_8)
+                );
+                digest.update((byte) 0);
+
+                digest.update(Files.readAllBytes(file));
+                digest.update((byte) 0);
             }
-            md.update(("chunk=" + CHUNK_CHARS + "/" + OVERLAP_CHARS).getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(md.digest());
+
+            digest.update(
+                    ("chunk=" + CHUNK_CHARS + "/" + OVERLAP_CHARS)
+                            .getBytes(StandardCharsets.UTF_8)
+            );
+
+            return HexFormat.of().formatHex(digest.digest());
+
         } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read docs folder " + docsDir, e);
+            throw new UncheckedIOException(
+                    "Cannot read docs folder " + docsDir,
+                    e
+            );
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

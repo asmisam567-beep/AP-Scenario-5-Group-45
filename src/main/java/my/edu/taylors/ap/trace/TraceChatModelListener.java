@@ -12,6 +12,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Records every round-trip to the LLM in the trace. Attached to the ChatModel in
+ * {@code ModelFactory}, so it sees requests from every AI Service.
+ */
 public class TraceChatModelListener implements ChatModelListener {
 
     private final TraceLogger trace;
