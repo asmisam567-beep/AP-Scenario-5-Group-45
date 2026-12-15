@@ -12,6 +12,7 @@ import my.edu.taylors.ap.llm.ScenarioAssistant;
 import my.edu.taylors.ap.mcp.McpSupport;
 import my.edu.taylors.ap.memory.FileChatMemoryStore;
 import my.edu.taylors.ap.rag.KnowledgeBase;
+import my.edu.taylors.ap.rag.LoggingRetriever;
 import my.edu.taylors.ap.scenario.ScenarioModules;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
 import my.edu.taylors.ap.trace.TraceChatModelListener;
@@ -34,7 +35,7 @@ public final class AgentRuntime implements AutoCloseable {
     private final McpSupport mcp;
 
     private AgentRuntime(AppConfig config, GroupProfile profile, TraceLogger trace, ScenarioModule module,
-                         ScenarioAssistant assistant, FileChatMemoryStore memoryStore, McpSupport mcp) {
+            ScenarioAssistant assistant, FileChatMemoryStore memoryStore, McpSupport mcp) {
         this.config = config;
         this.profile = profile;
         this.trace = trace;
@@ -47,7 +48,7 @@ public final class AgentRuntime implements AutoCloseable {
     public static AgentRuntime start(AppConfig config, Clock clock) throws Exception {
         GroupProfile profile = GroupSeeder.profileFor(config.groupNumber());
         Path runtime = config.runtimeDir();
-        
+
         TraceLogger trace = new TraceLogger(runtime.resolve("traces"), profile.watermarkId());
 
         Map<String, Object> session = new LinkedHashMap<>();
@@ -66,7 +67,7 @@ public final class AgentRuntime implements AutoCloseable {
         ScenarioModule module = ScenarioModules.create(profile, scenarioDir, runtime, model, trace, clock);
 
         KnowledgeBase kb = KnowledgeBase.openOrBuild(scenarioDir.resolve("docs"), runtime.resolve("embeddings.json"));
-        ContentRetriever retriever = kb.retriever();
+        ContentRetriever retriever = new LoggingRetriever(kb.retriever(), trace);
         trace.log("rag", Map.of("rebuilt", kb.wasRebuilt()));
 
         FileChatMemoryStore memory = new FileChatMemoryStore(runtime.resolve("memory"));
@@ -78,16 +79,34 @@ public final class AgentRuntime implements AutoCloseable {
             extra = mcp.toolProvider();
             trace.log("mcp", Map.of("enabled", true, "tools", McpSupport.ALLOWED_TOOLS));
         }
-        ScenarioAssistant assistant = AssistantFactory.build(model, module, retriever, memory, extra, trace, profile, clock);
+        ScenarioAssistant assistant = AssistantFactory.build(model, module, retriever, memory, extra, trace, profile,
+                clock);
         return new AgentRuntime(config, profile, trace, module, assistant, memory, mcp);
     }
 
-    public AppConfig config() { return config; }
-    public GroupProfile profile() { return profile; }
-    public TraceLogger trace() { return trace; }
-    public ScenarioModule module() { return module; }
-    public ScenarioAssistant assistant() { return assistant; }
-    public FileChatMemoryStore memoryStore() { return memoryStore; }
+    public AppConfig config() {
+        return config;
+    }
+
+    public GroupProfile profile() {
+        return profile;
+    }
+
+    public TraceLogger trace() {
+        return trace;
+    }
+
+    public ScenarioModule module() {
+        return module;
+    }
+
+    public ScenarioAssistant assistant() {
+        return assistant;
+    }
+
+    public FileChatMemoryStore memoryStore() {
+        return memoryStore;
+    }
 
     @Override
     public void close() throws Exception {
