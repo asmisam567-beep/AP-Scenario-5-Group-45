@@ -11,7 +11,7 @@ import my.edu.taylors.ap.scenario.textbooks.TextbookExceptions.UnknownListingExc
 public class InterestController {
     private final InterestService service;
     public InterestController(InterestService service) { this.service = service; }
-    @Tool("Express interest in (reserve) an existing textbook listing for the current buyer. You MUST call this when the user says e.g. 'I'm interested in listing TX-0001'. Interest is NOT recorded until this tool returns success, so never say it is recorded or held without calling it.")
+    @Tool("Express interest in (reserve) an existing textbook listing for the current buyer. You MUST call this when the user says e.g. 'I'm interested in listing TX-0001'. Do NOT use this when the user wants to buy; use purchaseBook instead. Interest is NOT recorded until this tool returns success, so never say it is recorded or held without calling it.")
     public String expressInterest(@ToolMemoryId String buyerId, @P("Textbook listing ID") String listingId)
             throws DataAccessException, UnknownListingException {
         return service.expressInterest(buyerId, listingId);

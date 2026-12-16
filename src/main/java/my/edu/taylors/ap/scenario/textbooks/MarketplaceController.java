@@ -13,7 +13,7 @@ public class MarketplaceController {
         this.service = service;
     }
 
-    @Tool("List the current user's own textbook listings. Call this when the user asks e.g. 'show my listings'. Returns listing ID, title, ISBN, condition and asking price.")
+    @Tool("List the current user's own textbook listings. You MUST call this straight away when the user asks e.g. 'show my listings' or 'what books am I selling?'. Returns listing ID, title, ISBN, condition and asking price.")
     public String listMyListings(@ToolMemoryId String userId) throws Exception {
         return service.listOwnListings(userId);
     }
@@ -37,7 +37,7 @@ public class MarketplaceController {
         return service.removeListing(userId, listingId);
     }
 
-    @Tool("Create a purchase request for an available textbook listing. Returns the purchase ID and total including platform fee.")
+    @Tool("Buy a textbook: create a purchase request for an available listing. You MUST call this when the user says e.g. 'Buy listing TX-0001'. Returns the purchase ID and total including platform fee.")
     public String purchaseBook(
             @ToolMemoryId String userId,
             @P("Listing ID") String listingId
