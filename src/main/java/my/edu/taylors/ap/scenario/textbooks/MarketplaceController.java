@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.scenario.textbooks;
 
 import dev.langchain4j.agent.tool.P;
@@ -9,6 +10,11 @@ public class MarketplaceController {
 
     public MarketplaceController(MarketplaceService service) {
         this.service = service;
+    }
+
+    @Tool("List the current user's own textbook listings. Call this when the user asks e.g. 'show my listings'. Returns listing ID, title, ISBN, condition and asking price.")
+    public String listMyListings(@ToolMemoryId String userId) throws Exception {
+        return service.listOwnListings(userId);
     }
 
     @Tool("Edit one of the current user's textbook listings. Requires listing ID, condition grade, asking price in RM, and defects.")

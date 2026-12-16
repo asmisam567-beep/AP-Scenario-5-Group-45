@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.scenario.textbooks;
 
 import my.edu.taylors.ap.data.DataAccessException;
@@ -33,6 +34,25 @@ public class MarketplaceService {
 
     public List<Purchase> allPurchases() throws DataAccessException {
         return purchases.findAll();
+    }
+
+    /** The user's own listings as text. Never includes seller e-mail or phone (T5). */
+    public String listOwnListings(String userId) throws DataAccessException, RuleViolationException {
+        String user = userId == null ? "" : userId.trim();
+        List<Listing> own = listings.findWhere(l -> user.equalsIgnoreCase(l.sellerId()));
+        if (own.isEmpty()) {
+            return "You have no listings.";
+        }
+        StringBuilder output = new StringBuilder();
+        for (Listing l : own) {
+            output.append(l.listingId())
+                    .append(" | ").append(textbooks.book(l.isbn()).title())
+                    .append(" | ISBN ").append(l.isbn())
+                    .append(" | condition ").append(l.condition())
+                    .append(" | asking ").append(Money.rm(l.askingSen()))
+                    .append("\n");
+        }
+        return output.toString().trim();
     }
 
     public synchronized String updateListing(
