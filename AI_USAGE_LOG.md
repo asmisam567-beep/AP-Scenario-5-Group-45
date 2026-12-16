@@ -13,6 +13,7 @@ Record EVERY use of an AI assistant for this assignment (chatbots, coding assist
 | 29 Nov 2026 | Asma Ahmed | ChatGPT | Assisted with polishing the report, improving clarity and correcting grammatical, formatting and content-related mistakes | Original meaning and team contributions retained | Final project report |
 | 16 Dec 2026 | Muhammad Khalid | Claude (Anthropic) | Integrate the Part B branches locally and make them compile | Generated a stand-in for the missing B3 code in TextbooksModule (marked FIXME) and registered tools 1-3; resolved the B2 merge conflict (LoggingRetriever, 350/0/2/0.6) | TextbooksModule.java, AgentRuntime.java, KnowledgeBase.java |
 | 16 Dec 2026 | Muhammad Khalid | Claude (Anthropic) | Find why the model claimed actions without calling a tool, and fix the wording | Analysed the trace, compared wordings in a scratch copy, and generated new @Tool descriptions and system prompt rules; no Java logic changed | InterestController.java, ListingCreationController.java, system-prompt.txt |
+| 16 Dec 2026 | Muhammad Khalid | Claude (Anthropic) | Find why Check listing invented a price when none was given | Generated new field descriptions for condition and asking price; no Java logic changed | ListingRequest.java |
 
 
 ## Group 45 - Tool 5 and A3
