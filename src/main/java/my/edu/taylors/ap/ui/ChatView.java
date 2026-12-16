@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.ui;
 
 import javafx.collections.FXCollections;
@@ -142,8 +143,8 @@ public class ChatView {
 
         TableColumn<Listing, String> priceColumn = new TableColumn<>("Asking (RM)");
         priceColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(String.format(Locale.ROOT, "%.2f",
-                        cell.getValue().askingSen() / 100.0)));
+                new ReadOnlyStringWrapper(String.format(Locale.ROOT, "%d.%02d",
+                        cell.getValue().askingSen() / 100, cell.getValue().askingSen() % 100)));
 
         TableColumn<Listing, String> defectsColumn = new TableColumn<>("Defects");
         defectsColumn.setCellValueFactory(cell ->
