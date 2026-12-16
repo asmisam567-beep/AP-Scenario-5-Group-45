@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.scenario.textbooks;
 
 import dev.langchain4j.agent.tool.P;
@@ -13,7 +14,7 @@ public class ListingCreationController {
         this.service = service;
     }
 
-    @Tool("ORIGINAL SCENARIO OPERATION – Create and persist a textbook listing for the signed-in seller only after validating the T2 price cap and T4 condition-D disclosure. Returns the new listing ID.")
+    @Tool("ORIGINAL SCENARIO OPERATION – Create and persist a textbook listing for the signed-in seller only after validating the T2 price cap and T4 condition-D disclosure. Returns the new listing ID. You MUST call this every time the user wants to sell or list a book, even if the price looks too high. The listing does NOT exist until this tool returns its ID, so never say it was created without calling it. If the price or condition is missing, ask for it; never guess.")
     public String createListing(@ToolMemoryId String sellerId,
                                 @P("ISBN-13 of the textbook; this is a book identifier, not a phone number") String isbn,
                                 @P("condition grade A, B, C or D") String condition,

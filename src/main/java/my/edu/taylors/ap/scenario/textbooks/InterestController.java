@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude (Anthropic), 2026-12-16
 package my.edu.taylors.ap.scenario.textbooks;
 
 import dev.langchain4j.agent.tool.Tool;
@@ -10,7 +11,7 @@ import my.edu.taylors.ap.scenario.textbooks.TextbookExceptions.UnknownListingExc
 public class InterestController {
     private final InterestService service;
     public InterestController(InterestService service) { this.service = service; }
-    @Tool("Record the current buyer's interest in a textbook listing when explicitly requested. Requires a valid listing ID.")
+    @Tool("Express interest in (reserve) an existing textbook listing for the current buyer. You MUST call this when the user says e.g. 'I'm interested in listing TX-0001'. Interest is NOT recorded until this tool returns success, so never say it is recorded or held without calling it.")
     public String expressInterest(@ToolMemoryId String buyerId, @P("Textbook listing ID") String listingId)
             throws DataAccessException, UnknownListingException {
         return service.expressInterest(buyerId, listingId);
