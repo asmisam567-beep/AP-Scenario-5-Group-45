@@ -4,6 +4,7 @@ package my.edu.taylors.ap.scenario.textbooks;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolMemoryId;
+import my.edu.taylors.ap.scenario.common.Money;
 
 public class MarketplaceController {
     private final MarketplaceService service;
@@ -44,8 +45,8 @@ public class MarketplaceController {
         Purchase purchase = service.createPurchase(userId, listingId);
         return "Purchase request " + purchase.purchaseId()
                 + " created. Status: " + purchase.status()
-                + ". Total including platform fee: RM"
-                + String.format("%.2f", purchase.totalSen() / 100.0)
+                + ". Total including platform fee: "
+                + Money.rm(purchase.totalSen())
                 + ". Arrange the exchange through the platform.";
     }
 
